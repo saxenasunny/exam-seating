@@ -762,7 +762,7 @@
             <div class="alert alert-success" id="upload-success"></div>
             <div class="alert alert-danger" id="upload-error"></div>
 
-            <div class="form-row" style="margin-bottom:16px">
+            <div class="form-row three" style="margin-bottom:16px">
               <div class="form-group" style="margin:0">
                 <label>Exam Date</label>
                 <input type="date" id="upload-date"/>
@@ -775,15 +775,23 @@
                   <option value="Evening">Evening</option>
                 </select>
               </div>
+              <div class="form-group" style="margin:0">
+                <label>Exam Type</label>
+                <select id="upload-exam-type" onchange="updateFormatHint(this.value)">
+                  <option value="ETE">📋 ETE — End Term Exam</option>
+                  <option value="MID_SEM">📝 MID SEM — Mid Semester</option>
+                  <option value="ETE_5_SHIFTS">🗓️ ETE 5 shifts — PDF</option>
+                </select>
+              </div>
             </div>
 
             <div class="form-group">
-              <label>Excel File (.xlsx / .xls)</label>
+              <label id="upload-file-label">Excel File (.xlsx / .xls)</label>
               <div class="upload-zone" id="upload-zone">
                 <input type="file" id="upload-file" accept=".xlsx,.xls" onchange="fileSelected(this)"/>
-                <div class="upload-icon">📊</div>
+                <div class="upload-icon" id="upload-file-icon">📊</div>
                 <div class="upload-text" id="upload-file-name">Click to choose file or drag & drop</div>
-                <div class="upload-sub">Excel format with sheet names as room numbers (e.g., B007, B013)</div>
+                <div class="upload-sub" id="upload-format-hint">ETE format: ROW1/ROW3 column headers per room sheet</div>
               </div>
               <div class="progress-bar" id="progress-bar"><div class="progress-fill"></div></div>
             </div>
@@ -853,6 +861,7 @@
                 <tr>
                   <th>Date</th>
                   <th>Session</th>
+                  <th>Exam Type</th>
                   <th>File</th>
                   <th>Students</th>
                   <th>Uploaded</th>
@@ -861,7 +870,7 @@
                 </tr>
               </thead>
               <tbody id="plans-tbody">
-                <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--muted)">Loading...</td></tr>
+                <tr><td colspan="8" style="text-align:center;padding:40px;color:var(--muted)">Loading...</td></tr>
               </tbody>
             </table>
           </div>
@@ -1121,6 +1130,36 @@
   }
 
   // ── Upload ──
+  const FORMAT_HINTS = {
+    ETE: 'ETE format: sheet names as room numbers, ROW1/ROW3 column headers',
+    MID_SEM: 'MID SEM format: "Master Sheet" skipped, "Column N\\nCourse Name" headers in row 3',
+    ETE_5_SHIFTS: 'ETE 5 shifts format: Multi-page PDF with Room, Session (3H1, 2H2...), R1–R10 × Column 1–12 grid'
+  };
+
+  function updateFormatHint(examType) {
+    document.getElementById('upload-format-hint').textContent = FORMAT_HINTS[examType] || FORMAT_HINTS.ETE;
+    const fileInput = document.getElementById('upload-file');
+    const fileLabel = document.getElementById('upload-file-label');
+    const fileIcon = document.getElementById('upload-file-icon');
+    const sessionSelect = document.getElementById('upload-session');
+
+    if (examType === 'ETE_5_SHIFTS') {
+      fileInput.setAttribute('accept', '.pdf');
+      fileLabel.textContent = 'PDF File (.pdf)';
+      fileIcon.textContent = '📄';
+      sessionSelect.disabled = true;
+      sessionSelect.style.opacity = '0.5';
+      sessionSelect.title = 'Shifts/Sessions are auto-extracted from the PDF';
+    } else {
+      fileInput.setAttribute('accept', '.xlsx,.xls');
+      fileLabel.textContent = 'Excel File (.xlsx / .xls)';
+      fileIcon.textContent = '📊';
+      sessionSelect.disabled = false;
+      sessionSelect.style.opacity = '1';
+      sessionSelect.title = '';
+    }
+  }
+
   function fileSelected(input) {
     const name = input.files[0]?.name || 'Click to choose file';
     document.getElementById('upload-file-name').textContent = name;
@@ -1129,6 +1168,8 @@
   function clearUploadForm() {
     document.getElementById('upload-date').value = '';
     document.getElementById('upload-session').value = '';
+    document.getElementById('upload-exam-type').value = 'ETE';
+    updateFormatHint('ETE');
     document.getElementById('upload-file').value = '';
     document.getElementById('upload-file-name').textContent = 'Click to choose file or drag & drop';
     document.getElementById('upload-preview').style.display = 'none';
@@ -1139,6 +1180,7 @@
   async function uploadPlan() {
     const date = document.getElementById('upload-date').value;
     const session = document.getElementById('upload-session').value;
+    const examType = document.getElementById('upload-exam-type').value;
     const file = document.getElementById('upload-file').files[0];
     const active = document.getElementById('upload-active').checked ? '1' : '0';
     const btn = document.getElementById('upload-btn');
@@ -1149,7 +1191,7 @@
     successEl.style.display = 'none';
     errorEl.style.display = 'none';
 
-    if (!date || !session || !file) {
+    if (!date || !file || (examType !== 'ETE_5_SHIFTS' && !session)) {
       showEl(errorEl, 'Please fill all fields and select a file.');
       return;
     }
@@ -1160,7 +1202,8 @@
 
     const formData = new FormData();
     formData.append('exam_date', date);
-    formData.append('session', session);
+    formData.append('session', examType === 'ETE_5_SHIFTS' ? 'Auto' : session);
+    formData.append('exam_type', examType);
     formData.append('file', file);
     formData.append('active', active);
 
@@ -1193,17 +1236,18 @@
   // ── Plans ──
   async function loadPlans() {
     const tbody = document.getElementById('plans-tbody');
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--muted)">Loading...</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--muted)">Loading...</td></tr>`;
     try {
       const plans = await api('/api/admin/uploads');
       if (plans.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:60px;color:var(--muted)"><div style="font-size:32px;margin-bottom:8px">📭</div>No plans uploaded yet</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:60px;color:var(--muted)"><div style="font-size:32px;margin-bottom:8px">📭</div>No plans uploaded yet</td></tr>`;
         return;
       }
       tbody.innerHTML = plans.map(p => `
         <tr>
           <td><span class="mono">${p.exam_date}</span></td>
           <td><span class="badge badge-${p.session === 'Morning' ? 'morning' : 'evening'}">${p.session === 'Morning' ? '🌅' : '🌆'} ${p.session}</span></td>
+          <td><span class="badge" style="background:${(p.exam_type||'ETE')==='ETE_5_SHIFTS'?'rgba(20,184,166,0.15)':((p.exam_type||'ETE')==='MID_SEM'?'rgba(167,139,250,0.15)':'rgba(79,142,247,0.15)')};color:${(p.exam_type||'ETE')==='ETE_5_SHIFTS'?'#2dd4bf':((p.exam_type||'ETE')==='MID_SEM'?'#a78bfa':'var(--accent)')};border:1px solid ${(p.exam_type||'ETE')==='ETE_5_SHIFTS'?'rgba(20,184,166,0.3)':((p.exam_type||'ETE')==='MID_SEM'?'rgba(167,139,250,0.3)':'rgba(79,142,247,0.3)')}">${(p.exam_type||'ETE')==='ETE_5_SHIFTS'?'🗓️ ETE 5 SHIFTS':((p.exam_type||'ETE')==='MID_SEM'?'📝 MID SEMESTER':'📋 ETE')}</span></td>
           <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${p.file_name}">${p.file_name}</td>
           <td><span class="mono">${(p.student_count || p.total_students || 0).toLocaleString()}</span></td>
           <td style="color:var(--muted);font-size:12px">${formatTime(p.uploaded_at)}</td>
@@ -1271,13 +1315,15 @@
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Enrollment</th><th>Room</th><th>Row</th><th>Seat</th><th>Date</th><th>Session</th><th>Status</th></tr></thead>
+              <thead><tr><th>Enrollment</th><th>Room</th><th>Row / Col</th><th>Seat</th><th>Exam Type</th><th>Subject</th><th>Date</th><th>Session</th><th>Status</th></tr></thead>
               <tbody>${results.map(r => `
                 <tr>
                   <td class="mono">${r.enrollment}</td>
                   <td><strong>${r.room_number}</strong></td>
                   <td>${r.row_number || '—'}</td>
                   <td>${r.seat_number ? '#' + r.seat_number : '—'}</td>
+                  <td><span class="badge" style="background:${(r.exam_type||'ETE')==='ETE_5_SHIFTS'?'rgba(20,184,166,0.15)':((r.exam_type||'ETE')==='MID_SEM'?'rgba(167,139,250,0.15)':'rgba(79,142,247,0.15)')};color:${(r.exam_type||'ETE')==='ETE_5_SHIFTS'?'#2dd4bf':((r.exam_type||'ETE')==='MID_SEM'?'#a78bfa':'var(--accent)')}">${(r.exam_type||'ETE')==='ETE_5_SHIFTS'?'ETE 5 SHIFTS':((r.exam_type||'ETE')==='MID_SEM'?'MID SEM':'ETE')}</span></td>
+                  <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${r.sheet_name || '—'}">${r.sheet_name || '—'}</td>
                   <td class="mono">${r.exam_date}</td>
                   <td><span class="badge badge-${r.session === 'Morning' ? 'morning' : 'evening'}">${r.session}</span></td>
                   <td><span class="badge ${r.active ? 'badge-success' : 'badge-danger'}">${r.active ? 'Active' : 'Inactive'}</span></td>

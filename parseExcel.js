@@ -9,12 +9,14 @@
  *     Row 6   : Course names per column
  *     Row 7+  : Enrollment numbers (6 per column in the template)
  *     Last 2  : Count rows (skip — small integers like 6, 72)
+ *
+ * Accepts a Buffer (from multer memoryStorage) — no temp file needed.
  */
 
 const XLSX = require('xlsx');
 
-function parseExcelFile(filePath) {
-  const workbook = XLSX.readFile(filePath, { cellDates: false, raw: true });
+function parseExcelBuffer(buffer, filename) {
+  const workbook = XLSX.read(buffer, { cellDates: false, raw: true });
   const records = [];
   const skippedSheets = [];
 
@@ -63,6 +65,8 @@ function parseExcelFile(filePath) {
     // For each data column, extract enrollment numbers
     for (const [colIdxStr, rowLabel] of Object.entries(colToRowLabel)) {
       const colIdx = parseInt(colIdxStr);
+      const courseRow = rows[headerRowIdx + 1];
+      const courseName = (courseRow && courseRow[colIdx]) ? String(courseRow[colIdx]).trim() : sheetName.trim();
       let seatNum = 1;
 
       for (let rowIdx = dataStartIdx; rowIdx < rows.length; rowIdx++) {
@@ -86,7 +90,7 @@ function parseExcelFile(filePath) {
             room_number: sheetName.trim(),
             row_number: rowLabel,
             seat_number: seatNum,
-            sheet_name: sheetName.trim()
+            sheet_name: courseName || sheetName.trim()
           });
           seatNum++;
         }
@@ -97,4 +101,4 @@ function parseExcelFile(filePath) {
   return { records, skippedSheets };
 }
 
-module.exports = { parseExcelFile };
+module.exports = { parseExcelBuffer };

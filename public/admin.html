@@ -1,1348 +1,1437 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Panel | Exam Seating</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Panel — Exam Seating</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
   <style>
     :root {
-      --bg: #07080d;
-      --sidebar: #0c0e15;
-      --surface: #111420;
-      --card: #141824;
-      --card-hover: #191e2c;
-      --border: #1c2235;
-      --border-light: #232a3d;
-      --accent: #4f7cff;
-      --accent-glow: rgba(79,124,255,0.2);
-      --accent-light: #6e95ff;
-      --accent-dim: rgba(79,124,255,0.1);
-      --success: #22c55e;
-      --success-bg: rgba(34,197,94,0.1);
-      --error: #ef4444;
-      --error-bg: rgba(239,68,68,0.1);
-      --warn: #f59e0b;
-      --warn-bg: rgba(245,158,11,0.1);
-      --purple: #a855f7;
-      --purple-bg: rgba(168,85,247,0.1);
-      --text: #e8ecf5;
-      --text-muted: #5a6a8e;
-      --text-dim: #2e3a55;
-      --mono: 'JetBrains Mono', monospace;
-      --sans: 'Plus Jakarta Sans', sans-serif;
-      --sidebar-w: 240px;
-      --radius: 12px;
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #21263a;
+      --border: rgba(255,255,255,0.07);
+      --accent: #4f8ef7;
+      --accent-glow: rgba(79,142,247,0.15);
+      --gold: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --text: #e8eaf0;
+      --muted: #6b7280;
+      --muted2: #374151;
     }
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { height: 100%; }
-    body { font-family: var(--sans); background: var(--bg); color: var(--text); height: 100%; display: flex; overflow: hidden; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    /* ── LOGIN SCREEN ── */
-    #loginScreen {
-      position: fixed; inset: 0; z-index: 100;
+    body {
+      font-family: 'Sora', sans-serif;
       background: var(--bg);
-      display: flex; align-items: center; justify-content: center;
-      padding: 1.5rem;
+      color: var(--text);
+      min-height: 100vh;
     }
 
-    #loginScreen::before {
-      content: '';
-      position: absolute;
-      top: 30%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 600px; height: 400px;
-      background: radial-gradient(ellipse, rgba(79,124,255,0.08) 0%, transparent 70%);
-      pointer-events: none;
+    /* ── Login Screen ── */
+    #login-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at center, #1a1f35 0%, #0f1117 70%);
     }
 
     .login-card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 2.5rem 2rem;
-      width: 100%; max-width: 400px;
-      position: relative;
-      box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+      padding: 44px 40px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.5);
     }
 
     .login-logo {
-      width: 48px; height: 48px;
-      background: linear-gradient(135deg, var(--accent) 0%, var(--purple) 100%);
-      border-radius: 14px;
-      display: flex; align-items: center; justify-content: center;
-      margin-bottom: 1.5rem;
+      text-align: center;
+      margin-bottom: 32px;
     }
 
-    .login-card h1 { font-size: 1.5rem; font-weight: 800; margin-bottom: 0.35rem; }
-    .login-card p { font-size: 0.83rem; color: var(--text-muted); margin-bottom: 2rem; }
+    .login-logo .icon {
+      width: 60px; height: 60px;
+      background: linear-gradient(135deg, var(--accent), #3b6fe8);
+      border-radius: 16px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 28px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 24px rgba(79,142,247,0.3);
+    }
 
-    .lfield { margin-bottom: 1.1rem; }
-    .lfield label { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem; }
-
-    .lfield input {
-      width: 100%;
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 0.8rem 1rem;
-      font-family: var(--sans);
-      font-size: 0.92rem;
+    .login-logo h2 {
+      font-size: 22px;
+      font-weight: 700;
       color: var(--text);
+    }
+
+    .login-logo p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+    .form-group { margin-bottom: 18px; }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    input[type="text"], input[type="password"], input[type="date"], input[type="email"], select, textarea {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'Sora', sans-serif;
+      font-size: 14px;
       outline: none;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    .lfield input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
-
-    .btn-login {
-      width: 100%;
-      background: var(--accent);
-      border: none;
-      border-radius: 10px;
-      padding: 0.85rem;
-      font-family: var(--sans);
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #fff;
-      cursor: pointer;
-      margin-top: 0.5rem;
-      transition: background 0.2s, transform 0.15s;
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
     }
 
-    .btn-login:hover { background: var(--accent-light); transform: translateY(-1px); }
-    .btn-login:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    input::placeholder, textarea::placeholder { color: var(--muted); }
 
-    #loginError {
-      color: var(--error);
-      font-size: 0.82rem;
-      margin-top: 0.75rem;
-      text-align: center;
+    select option { background: var(--surface); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Sora', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #3b6fe8; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(79,142,247,0.3); }
+
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { filter: brightness(1.1); }
+
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { filter: brightness(1.1); }
+
+    .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--surface2); }
+
+    .btn-full { width: 100%; justify-content: center; padding: 14px; font-size: 15px; }
+
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+    .login-error {
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.3);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #f87171;
+      margin-bottom: 16px;
       display: none;
     }
 
-    /* ── LAYOUT ── */
-    #appScreen { display: none; width: 100%; height: 100%; }
+    /* ── App Layout ── */
+    #app { display: none; min-height: 100vh; }
 
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ── */
     .sidebar {
-      width: var(--sidebar-w);
-      min-width: var(--sidebar-w);
-      background: var(--sidebar);
+      width: 240px;
+      background: var(--surface);
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
+      position: fixed;
       height: 100vh;
-      overflow-y: auto;
-      position: relative;
-      z-index: 10;
+      z-index: 100;
+      transition: transform 0.3s;
     }
 
-    .sidebar-brand {
-      padding: 1.5rem 1.25rem 1.25rem;
+    .sidebar-header {
+      padding: 24px 20px 20px;
       border-bottom: 1px solid var(--border);
     }
 
-    .brand-logo {
+    .sidebar-logo {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 10px;
     }
 
-    .brand-icon {
-      width: 34px; height: 34px;
-      background: linear-gradient(135deg, var(--accent) 0%, var(--purple) 100%);
-      border-radius: 9px;
+    .sidebar-logo .icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), #3b6fe8);
+      border-radius: 10px;
       display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
+      font-size: 18px;
     }
 
-    .brand-name { font-weight: 800; font-size: 0.92rem; line-height: 1.2; }
-    .brand-sub { font-size: 0.7rem; color: var(--text-muted); font-weight: 500; }
-
-    .sidebar-section { padding: 1rem 0.75rem 0.5rem; }
-    .section-label {
-      font-size: 0.65rem;
+    .sidebar-logo span {
+      font-size: 15px;
       font-weight: 700;
-      letter-spacing: 0.1em;
+      color: var(--text);
+    }
+
+    .sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+
+    .nav-section { margin-bottom: 24px; }
+    .nav-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
       text-transform: uppercase;
-      color: var(--text-dim);
-      padding: 0 0.5rem;
-      margin-bottom: 0.35rem;
+      color: var(--muted);
+      padding: 0 8px;
+      margin-bottom: 6px;
     }
 
     .nav-item {
       display: flex;
       align-items: center;
-      gap: 0.65rem;
-      padding: 0.65rem 0.75rem;
-      border-radius: 9px;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
       cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      transition: background 0.15s, color 0.15s;
-      margin-bottom: 2px;
+      transition: all 0.15s;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
     }
 
-    .nav-item:hover { background: rgba(255,255,255,0.04); color: var(--text); }
-    .nav-item.active { background: var(--accent-dim); color: var(--accent-light); }
-    .nav-item svg { flex-shrink: 0; }
+    .nav-item:hover { background: var(--surface2); color: var(--text); }
+    .nav-item.active { background: var(--accent-glow); color: var(--accent); border: 1px solid rgba(79,142,247,0.2); }
 
-    .sidebar-bottom {
-      margin-top: auto;
-      padding: 0.75rem;
+    .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+    .sidebar-footer {
+      padding: 16px 12px;
       border-top: 1px solid var(--border);
     }
 
-    .admin-chip {
+    .admin-badge {
       display: flex;
       align-items: center;
-      gap: 0.65rem;
-      padding: 0.65rem 0.75rem;
-      border-radius: 9px;
-      background: rgba(255,255,255,0.03);
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface2);
+      border-radius: 10px;
+      margin-bottom: 8px;
     }
 
     .admin-avatar {
-      width: 30px; height: 30px;
-      background: linear-gradient(135deg, var(--accent) 0%, var(--purple) 100%);
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--accent), #3b6fe8);
       border-radius: 8px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 0.75rem; font-weight: 800; color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
     }
 
-    .admin-name { font-size: 0.82rem; font-weight: 700; flex: 1; }
-    .admin-role { font-size: 0.65rem; color: var(--text-muted); }
+    .admin-info { flex: 1; }
+    .admin-name { font-size: 13px; font-weight: 600; color: var(--text); }
+    .admin-role { font-size: 10px; color: var(--muted); }
 
-    .btn-logout {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      cursor: pointer;
-      padding: 4px;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      transition: color 0.2s;
-    }
-
-    .btn-logout:hover { color: var(--error); }
-
-    /* ── MAIN CONTENT ── */
-    .main {
+    /* ── Main Content ── */
+    .content {
       flex: 1;
-      overflow-y: auto;
-      height: 100vh;
+      margin-left: 240px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
     .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       position: sticky;
       top: 0;
-      background: rgba(7,8,13,0.85);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 1rem 1.75rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      z-index: 5;
+      z-index: 50;
     }
 
-    .topbar-title { font-size: 1.1rem; font-weight: 800; }
-    .topbar-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 1px; }
+    .topbar-title h2 { font-size: 18px; font-weight: 700; }
+    .topbar-title p { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-    .content { padding: 1.75rem; max-width: 1100px; }
-
-    /* ── PAGES ── */
-    .page { display: none; }
-    .page.active { display: block; }
-
-    /* ── STAT CARDS ── */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 1rem;
-      margin-bottom: 1.75rem;
-    }
-
-    .stat-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.25rem 1.25rem 1rem;
-      transition: border-color 0.2s;
-    }
-
-    .stat-card:hover { border-color: var(--border-light); }
-
-    .stat-icon {
-      width: 36px; height: 36px;
-      border-radius: 9px;
-      display: flex; align-items: center; justify-content: center;
-      margin-bottom: 1rem;
-    }
-
-    .stat-val {
-      font-size: 1.8rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1;
-      margin-bottom: 0.3rem;
-      font-family: var(--mono);
-    }
-
-    .stat-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
-
-    /* ── TABLE ── */
-    .table-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      margin-bottom: 1.5rem;
-    }
-
-    .table-header {
-      padding: 1rem 1.25rem;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-    }
-
-    .table-title { font-size: 0.9rem; font-weight: 700; }
-
-    table { width: 100%; border-collapse: collapse; }
-    thead { background: rgba(255,255,255,0.02); }
-    th {
-      text-align: left;
-      padding: 0.75rem 1.25rem;
-      font-size: 0.68rem;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      border-bottom: 1px solid var(--border);
-    }
-
-    td {
-      padding: 0.9rem 1.25rem;
-      font-size: 0.83rem;
-      border-bottom: 1px solid rgba(255,255,255,0.03);
-      vertical-align: middle;
-    }
-
-    tr:last-child td { border-bottom: none; }
-    tr:hover td { background: rgba(255,255,255,0.015); }
-
-    .mono { font-family: var(--mono); font-size: 0.78rem; }
-
-    /* ── BADGES ── */
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.3rem;
-      padding: 0.2rem 0.6rem;
-      border-radius: 100px;
-      font-size: 0.7rem;
-      font-weight: 700;
-    }
-
-    .badge-green { background: var(--success-bg); color: var(--success); }
-    .badge-red { background: var(--error-bg); color: var(--error); }
-    .badge-yellow { background: var(--warn-bg); color: var(--warn); }
-    .badge-blue { background: var(--accent-dim); color: var(--accent-light); }
-    .badge-purple { background: var(--purple-bg); color: var(--purple); }
-
-    /* ── BUTTONS ── */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.55rem 1rem;
-      border-radius: 8px;
-      font-family: var(--sans);
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s;
-      border: none;
-    }
-
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { background: var(--accent-light); }
-
-    .btn-outline { background: transparent; border: 1px solid var(--border-light); color: var(--text-muted); }
-    .btn-outline:hover { border-color: var(--text-muted); color: var(--text); }
-
-    .btn-danger { background: var(--error-bg); border: 1px solid rgba(239,68,68,0.25); color: var(--error); }
-    .btn-danger:hover { background: rgba(239,68,68,0.2); }
-
-    .btn-success { background: var(--success-bg); border: 1px solid rgba(34,197,94,0.25); color: var(--success); }
-    .btn-success:hover { background: rgba(34,197,94,0.2); }
-
-    .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.74rem; border-radius: 6px; }
-
-    /* ── FORM CARD ── */
-    .form-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.5rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .form-card h3 { font-size: 0.92rem; font-weight: 700; margin-bottom: 1.25rem; }
-
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-    .form-grid.full { grid-template-columns: 1fr; }
-
-    .form-group { margin-bottom: 1rem; }
-    .form-group label { display: block; font-size: 0.71rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem; }
-
-    .form-group input,
-    .form-group select,
-    .form-group textarea {
-      width: 100%;
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 9px;
-      padding: 0.75rem 0.9rem;
-      font-family: var(--sans);
-      font-size: 0.88rem;
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    .form-group select { color-scheme: dark; }
-    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-glow);
-    }
-
-    .form-group textarea { resize: vertical; min-height: 80px; }
-
-    /* ── UPLOAD ZONE ── */
-    .upload-zone {
-      border: 2px dashed var(--border-light);
-      border-radius: 12px;
-      padding: 2.5rem 1.5rem;
-      text-align: center;
-      cursor: pointer;
-      transition: border-color 0.2s, background 0.2s;
-      background: rgba(255,255,255,0.01);
-    }
-
-    .upload-zone:hover, .upload-zone.drag { border-color: var(--accent); background: var(--accent-dim); }
-    .upload-zone input[type="file"] { display: none; }
-
-    .upload-icon { margin-bottom: 0.75rem; color: var(--text-muted); }
-    .upload-title { font-weight: 700; margin-bottom: 0.35rem; }
-    .upload-sub { font-size: 0.78rem; color: var(--text-muted); }
-    .upload-file-name { margin-top: 0.75rem; font-size: 0.82rem; color: var(--accent-light); font-family: var(--mono); }
-
-    /* ── TOGGLE ── */
-    .toggle-wrap { display: flex; align-items: center; gap: 0.75rem; }
-    .toggle { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
-    .toggle input { opacity: 0; width: 0; height: 0; }
-    .toggle-slider {
-      position: absolute; inset: 0;
-      background: var(--border-light);
-      border-radius: 100px;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .toggle-slider::before {
-      content: '';
-      position: absolute;
-      width: 18px; height: 18px;
-      left: 3px; top: 3px;
-      background: #fff;
-      border-radius: 50%;
-      transition: transform 0.2s;
-    }
-
-    .toggle input:checked + .toggle-slider { background: var(--accent); }
-    .toggle input:checked + .toggle-slider::before { transform: translateX(20px); }
-    .toggle-label { font-size: 0.85rem; font-weight: 600; }
-
-    /* ── PREVIEW BOX ── */
-    .preview-box {
-      background: var(--surface);
-      border: 1px solid var(--border-light);
-      border-radius: 10px;
-      padding: 1.25rem;
-      margin-top: 1rem;
-    }
-
-    .preview-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-      gap: 0.5rem;
-      margin-top: 0.75rem;
-    }
-
-    .preview-room {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.6rem 0.75rem;
-      font-size: 0.78rem;
-    }
-
-    .preview-room-name { font-weight: 700; font-family: var(--mono); margin-bottom: 2px; }
-    .preview-room-count { font-size: 0.7rem; color: var(--text-muted); }
-
-    /* ── SEARCH BAR ── */
-    .search-bar {
-      display: flex;
-      gap: 0.75rem;
-      margin-bottom: 1rem;
-    }
-
-    .search-bar input {
-      flex: 1;
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 9px;
-      padding: 0.65rem 0.9rem;
-      font-family: var(--mono);
-      font-size: 0.88rem;
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .search-bar input:focus { border-color: var(--accent); }
-
-    /* ── ALERT ── */
-    .alert {
-      padding: 0.85rem 1rem;
-      border-radius: 9px;
-      font-size: 0.83rem;
-      display: flex;
-      align-items: flex-start;
-      gap: 0.65rem;
-      margin-bottom: 1rem;
-    }
-
-    .alert-success { background: var(--success-bg); border: 1px solid rgba(34,197,94,0.25); color: var(--success); }
-    .alert-error { background: var(--error-bg); border: 1px solid rgba(239,68,68,0.25); color: var(--error); }
-    .alert-warn { background: var(--warn-bg); border: 1px solid rgba(245,158,11,0.25); color: var(--warn); }
-
-    /* ── MOBILE ── */
     .hamburger {
       display: none;
       background: none;
       border: none;
       color: var(--text);
+      font-size: 22px;
       cursor: pointer;
-      padding: 4px;
+      margin-right: 12px;
     }
 
-    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9; }
+    /* ── Page Sections ── */
+    .page-section { display: none; padding: 28px; }
+    .page-section.active { display: block; }
 
-    @media (max-width: 768px) {
-      .sidebar { position: fixed; left: -100%; top: 0; bottom: 0; transition: left 0.3s; z-index: 10; }
-      .sidebar.open { left: 0; }
-      .overlay.open { display: block; }
-      .hamburger { display: flex; }
-      .form-grid { grid-template-columns: 1fr; }
-      .stats-grid { grid-template-columns: 1fr 1fr; }
-      .content { padding: 1rem; }
-      table { font-size: 0.78rem; }
-      th, td { padding: 0.65rem 0.8rem; }
+    /* ── Stats Cards ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
     }
 
-    /* ── SPINNER ── */
-    .spin { animation: spin 0.7s linear infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      transition: transform 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-2px); }
 
+    .stat-label { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 10px; }
+    .stat-value { font-size: 36px; font-weight: 700; font-family: 'JetBrains Mono', monospace; line-height: 1; }
+    .stat-sub { font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+    .stat-card.blue .stat-value { color: var(--accent); }
+    .stat-card.green .stat-value { color: var(--success); }
+    .stat-card.gold .stat-value { color: var(--gold); }
+    .stat-card.purple .stat-value { color: #a78bfa; }
+
+    /* ── Card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-body { padding: 22px; }
+
+    /* ── Upload Form ── */
+    .upload-zone {
+      border: 2px dashed rgba(79,142,247,0.3);
+      border-radius: 12px;
+      padding: 32px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+    }
+    .upload-zone input[type="file"] {
+      position: absolute; inset: 0;
+      opacity: 0; cursor: pointer;
+      width: 100%; height: 100%;
+    }
+    .upload-icon { font-size: 40px; margin-bottom: 10px; }
+    .upload-text { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .upload-sub { font-size: 12px; color: var(--muted); }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: var(--surface2);
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+
+    .toggle-label { font-size: 13px; font-weight: 600; }
+    .toggle-sub { font-size: 11px; color: var(--muted); }
+
+    .toggle {
+      position: relative;
+      width: 44px; height: 24px;
+    }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute; inset: 0;
+      background: var(--muted2);
+      border-radius: 24px;
+      transition: 0.3s;
+      cursor: pointer;
+    }
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      width: 18px; height: 18px;
+      background: #fff;
+      border-radius: 50%;
+      top: 3px; left: 3px;
+      transition: 0.3s;
+    }
+    .toggle input:checked + .toggle-slider { background: var(--success); }
+    .toggle input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+    /* ── Tables ── */
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .badge-success { background: rgba(16,185,129,0.15); color: var(--success); }
+    .badge-danger { background: rgba(239,68,68,0.15); color: var(--danger); }
+    .badge-info { background: rgba(79,142,247,0.15); color: var(--accent); }
+    .badge-warning { background: rgba(245,158,11,0.15); color: var(--gold); }
+    .badge-morning { background: rgba(245,158,11,0.1); color: #fbbf24; }
+    .badge-evening { background: rgba(139,92,246,0.1); color: #a78bfa; }
+
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+    /* ── Alert ── */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .alert-success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #34d399; }
+    .alert-danger { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #f87171; }
+    .alert-info { background: rgba(79,142,247,0.1); border: 1px solid rgba(79,142,247,0.3); color: #93c5fd; }
+
+    /* ── Settings ── */
+    .settings-group { margin-bottom: 24px; }
+    .settings-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ── Search Result ── */
+    .search-result-card {
+      background: var(--surface2);
+      border: 1px solid rgba(16,185,129,0.3);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 16px;
+      display: none;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .result-item { }
+    .result-item-label { font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+    .result-item-value { font-size: 16px; font-weight: 700; color: var(--text); font-family: 'JetBrains Mono', monospace; }
+
+    /* ── Today Banner ── */
+    .today-banner {
+      background: linear-gradient(135deg, rgba(79,142,247,0.1), rgba(79,142,247,0.05));
+      border: 1px solid rgba(79,142,247,0.2);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .today-icon { font-size: 28px; }
+    .today-text h3 { font-size: 15px; font-weight: 700; }
+    .today-text p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* ── Log ── */
+    .log-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .log-item:last-child { border-bottom: none; }
+    .log-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+    .log-dot.upload { background: var(--success); }
+    .log-dot.delete { background: var(--danger); }
+    .log-dot.activate { background: var(--accent); }
+    .log-dot.deactivate { background: var(--muted); }
+    .log-content { flex: 1; }
+    .log-action { font-size: 13px; font-weight: 600; }
+    .log-detail { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .log-time { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+
+    /* ── Empty State ── */
     .empty-state {
       text-align: center;
-      padding: 3rem 1rem;
-      color: var(--text-muted);
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+    .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+    .empty-text { font-size: 14px; }
+
+    /* ── Overlay (mobile sidebar) ── */
+    .sidebar-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 99;
     }
 
-    .empty-state svg { margin-bottom: 1rem; opacity: 0.3; }
-    .empty-state p { font-size: 0.85rem; }
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-overlay.open { display: block; }
+      .content { margin-left: 0; }
+      .hamburger { display: block; }
+      .form-row, .form-row.three { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .result-grid { grid-template-columns: 1fr 1fr; }
+      .topbar { padding: 14px 18px; }
+      .page-section { padding: 18px; }
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: var(--border);
+      border-radius: 4px;
+      margin-top: 12px;
+      overflow: hidden;
+      display: none;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 4px;
+      animation: progress 1.5s ease-in-out infinite;
+    }
+    @keyframes progress {
+      0% { width: 0%; margin-left: 0; }
+      50% { width: 60%; margin-left: 20%; }
+      100% { width: 0%; margin-left: 100%; }
+    }
   </style>
 </head>
 <body>
-  <!-- Login Screen -->
-  <div id="loginScreen">
-    <div class="login-card">
-      <div class="login-logo">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
-          <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-        </svg>
-      </div>
-      <h1>Admin Panel</h1>
-      <p>Sign in to manage exam seating plans</p>
-      <div class="lfield">
-        <label>Username</label>
-        <input type="text" id="loginUser" placeholder="admin" autocomplete="username" />
-      </div>
-      <div class="lfield">
-        <label>Password</label>
-        <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" />
-      </div>
-      <button class="btn-login" id="loginBtn" onclick="doLogin()">Sign In</button>
-      <div id="loginError"></div>
-    </div>
-  </div>
 
-  <!-- App Screen -->
-  <div id="appScreen">
-    <!-- Mobile overlay -->
-    <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="icon">🛡️</div>
+      <h2>Admin Panel</h2>
+      <p>Exam Seating Management System</p>
+    </div>
+    <div class="login-error" id="login-error"></div>
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="login-user" placeholder="Enter username" autocomplete="username"/>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="login-pass" placeholder="Enter password" autocomplete="current-password"/>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="doLogin()" id="login-btn">
+      Sign In →
+    </button>
+    <p style="text-align:center;margin-top:16px;font-size:12px;color:var(--muted)">
+      <a href="/" style="color:var(--accent);text-decoration:none">← Back to Student Portal</a>
+    </p>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+  <div class="layout">
 
     <!-- Sidebar -->
-    <nav class="sidebar" id="sidebar">
-      <div class="sidebar-brand">
-        <div class="brand-logo">
-          <div class="brand-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
-              <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
-            </svg>
-          </div>
-          <div>
-            <div class="brand-name">Seating Portal</div>
-            <div class="brand-sub">Admin Dashboard</div>
-          </div>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <div class="icon">🎓</div>
+          <span>Seating Admin</span>
         </div>
       </div>
 
-      <div class="sidebar-section">
-        <div class="section-label">Main</div>
-        <div class="nav-item active" onclick="showPage('dashboard')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-          Dashboard
-        </div>
-        <div class="nav-item" onclick="showPage('upload')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          Upload Plan
-        </div>
-        <div class="nav-item" onclick="showPage('manage')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-          Manage Plans
-        </div>
-        <div class="nav-item" onclick="showPage('search')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-          Search Student
-        </div>
-      </div>
-
-      <div class="sidebar-section">
-        <div class="section-label">System</div>
-        <div class="nav-item" onclick="showPage('logs')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-          Upload Logs
-        </div>
-        <div class="nav-item" onclick="showPage('settings')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 0-14.14 0M4.93 19.07a10 10 0 0 0 14.14 0"/></svg>
-          Settings
-        </div>
-        <div class="nav-item" onclick="window.open('/', '_blank')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          Student Portal
-        </div>
-      </div>
-
-      <div class="sidebar-bottom">
-        <div class="admin-chip">
-          <div class="admin-avatar" id="adminAvatar">A</div>
-          <div>
-            <div class="admin-name" id="adminNameLabel">Admin</div>
-            <div class="admin-role">Administrator</div>
-          </div>
-          <button class="btn-logout" onclick="doLogout()" title="Sign out">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
-            </svg>
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-label">Main</div>
+          <button class="nav-item active" onclick="showPage('dashboard', this)">
+            <span class="nav-icon">📊</span> Dashboard
+          </button>
+          <button class="nav-item" onclick="showPage('upload', this)">
+            <span class="nav-icon">📤</span> Upload Plan
+          </button>
+          <button class="nav-item" onclick="showPage('plans', this)">
+            <span class="nav-icon">📋</span> Manage Plans
           </button>
         </div>
-      </div>
-    </nav>
-
-    <!-- Main Content -->
-    <main class="main">
-      <div class="topbar">
-        <div>
-          <div class="topbar-title" id="topbarTitle">Dashboard</div>
-          <div class="topbar-sub" id="topbarSub">Overview of exam seating system</div>
+        <div class="nav-section">
+          <div class="nav-label">Tools</div>
+          <button class="nav-item" onclick="showPage('search', this)">
+            <span class="nav-icon">🔍</span> Student Search
+          </button>
+          <button class="nav-item" onclick="showPage('logs', this)">
+            <span class="nav-icon">📝</span> Activity Logs
+          </button>
         </div>
-        <button class="hamburger" onclick="toggleSidebar()">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M3 12h18M3 6h18M3 18h18"/>
-          </svg>
+        <div class="nav-section">
+          <div class="nav-label">Config</div>
+          <button class="nav-item" onclick="showPage('settings', this)">
+            <span class="nav-icon">⚙️</span> Settings
+          </button>
+          <button class="nav-item" onclick="showPage('password', this)">
+            <span class="nav-icon">🔒</span> Change Password
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-badge">
+          <div class="admin-avatar" id="admin-avatar">A</div>
+          <div class="admin-info">
+            <div class="admin-name" id="admin-name-display">Admin</div>
+            <div class="admin-role">Administrator</div>
+          </div>
+        </div>
+        <button class="btn btn-ghost" style="width:100%;justify-content:center;font-size:12px" onclick="logout()">
+          🚪 Sign Out
         </button>
+        <div style="text-align:center;margin-top:10px">
+          <a href="/" style="font-size:11px;color:var(--muted);text-decoration:none">🔗 Student Portal</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Content -->
+    <div class="content">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:8px">
+          <button class="hamburger" onclick="openSidebar()">☰</button>
+          <div class="topbar-title">
+            <h2 id="page-title">Dashboard</h2>
+            <p id="page-sub">Overview &amp; Statistics</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span id="today-date" style="font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace"></span>
+        </div>
       </div>
 
-      <div class="content">
-        <!-- DASHBOARD PAGE -->
-        <div class="page active" id="page-dashboard">
-          <div class="stats-grid" id="statsGrid">
-            <div class="stat-card">
-              <div class="stat-icon" style="background:var(--accent-dim)">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              </div>
-              <div class="stat-val" id="stat-uploads">—</div>
-              <div class="stat-label">Total Uploads</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon" style="background:var(--success-bg)">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
-              </div>
-              <div class="stat-val" id="stat-active">—</div>
-              <div class="stat-label">Active Plans</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon" style="background:var(--purple-bg)">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              </div>
-              <div class="stat-val" id="stat-students">—</div>
-              <div class="stat-label">Total Students</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon" style="background:var(--warn-bg)">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-              </div>
-              <div class="stat-val" id="stat-rooms">—</div>
-              <div class="stat-label">Exam Rooms</div>
-            </div>
-          </div>
-
-          <div class="table-card">
-            <div class="table-header">
-              <div class="table-title">Recent Uploads</div>
-              <button class="btn btn-primary btn-sm" onclick="showPage('upload')">+ New Upload</button>
-            </div>
-            <table>
-              <thead>
-                <tr><th>Date</th><th>Session</th><th>Students</th><th>Rooms</th><th>Status</th><th>Uploaded</th></tr>
-              </thead>
-              <tbody id="recentUploads">
-                <tr><td colspan="6" class="empty-state">Loading...</td></tr>
-              </tbody>
-            </table>
+      <!-- DASHBOARD -->
+      <div class="page-section active" id="page-dashboard">
+        <div class="today-banner" id="today-banner" style="display:none">
+          <div class="today-icon">📅</div>
+          <div class="today-text">
+            <h3 id="today-plan-text">Active Plan Today</h3>
+            <p id="today-plan-sub">Plan details loading...</p>
           </div>
         </div>
 
-        <!-- UPLOAD PAGE -->
-        <div class="page" id="page-upload">
-          <div id="uploadAlert"></div>
+        <div class="stats-grid">
+          <div class="stat-card blue">
+            <div class="stat-label">Total Uploads</div>
+            <div class="stat-value" id="stat-uploads">—</div>
+            <div class="stat-sub">Seating plans uploaded</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-label">Active Plans</div>
+            <div class="stat-value" id="stat-active">—</div>
+            <div class="stat-sub">Currently published</div>
+          </div>
+          <div class="stat-card gold">
+            <div class="stat-label">Total Students</div>
+            <div class="stat-value" id="stat-students">—</div>
+            <div class="stat-sub">Records in database</div>
+          </div>
+          <div class="stat-card purple">
+            <div class="stat-label">Exam Rooms</div>
+            <div class="stat-value" id="stat-rooms">—</div>
+            <div class="stat-sub">Unique rooms assigned</div>
+          </div>
+        </div>
 
-          <div class="form-card">
-            <h3>📋 Seating Plan Details</h3>
-            <div class="form-grid">
-              <div class="form-group">
-                <label>Exam Date *</label>
-                <input type="date" id="upExamDate" />
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📝 Recent Activity</div>
+          </div>
+          <div class="card-body" id="recent-logs">
+            <div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No recent activity</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UPLOAD -->
+      <div class="page-section" id="page-upload">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📤 Upload Seating Plan</div>
+          </div>
+          <div class="card-body">
+            <div class="alert alert-success" id="upload-success"></div>
+            <div class="alert alert-danger" id="upload-error"></div>
+
+            <div class="form-row three" style="margin-bottom:16px">
+              <div class="form-group" style="margin:0">
+                <label>Exam Date</label>
+                <input type="date" id="upload-date"/>
               </div>
-              <div class="form-group">
-                <label>Session *</label>
-                <select id="upSession">
-                  <option value="">— Select Session —</option>
+              <div class="form-group" style="margin:0">
+                <label>Session</label>
+                <select id="upload-session">
+                  <option value="">Select Session</option>
                   <option value="Morning">Morning</option>
                   <option value="Evening">Evening</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin:0">
+                <label>Exam Type</label>
+                <select id="upload-exam-type" onchange="updateFormatHint(this.value)">
+                  <option value="ETE">📋 ETE — End Term Exam</option>
+                  <option value="MID_SEM">📝 MID SEM — Mid Semester</option>
+                  <option value="ETE_5_SHIFTS">🗓️ ETE 5 shifts — PDF</option>
                 </select>
               </div>
             </div>
 
             <div class="form-group">
-              <label>Excel File *</label>
-              <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
-                <input type="file" id="fileInput" accept=".xlsx,.xls,.xlsm" onchange="handleFile(this)" />
-                <div class="upload-icon">
-                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
-                  </svg>
+              <label id="upload-file-label">Excel File (.xlsx / .xls)</label>
+              <div class="upload-zone" id="upload-zone">
+                <input type="file" id="upload-file" accept=".xlsx,.xls" onchange="fileSelected(this)"/>
+                <div class="upload-icon" id="upload-file-icon">📊</div>
+                <div class="upload-text" id="upload-file-name">Click to choose file or drag & drop</div>
+                <div class="upload-sub" id="upload-format-hint">ETE format: ROW1/ROW3 column headers per room sheet</div>
+              </div>
+              <div class="progress-bar" id="progress-bar"><div class="progress-fill"></div></div>
+            </div>
+
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">Activate Immediately</div>
+                <div class="toggle-sub">Make this plan visible to students right away</div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="upload-active" checked/>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div style="display:flex;gap:10px">
+              <button class="btn btn-primary" onclick="uploadPlan()" id="upload-btn" style="flex:1;justify-content:center;padding:14px">
+                📤 Upload & Parse
+              </button>
+              <button class="btn btn-ghost" onclick="clearUploadForm()">✕ Clear</button>
+            </div>
+
+            <div id="upload-preview" style="display:none;margin-top:20px">
+              <div class="card" style="margin:0">
+                <div class="card-header" style="background:rgba(16,185,129,0.05)">
+                  <div class="card-title" style="color:var(--success)">✅ Upload Successful</div>
                 </div>
-                <div class="upload-title">Drop Excel file here or click to browse</div>
-                <div class="upload-sub">Supports .xlsx, .xls, .xlsm • Max 20MB</div>
-                <div class="upload-file-name" id="uploadFileName"></div>
+                <div class="card-body">
+                  <div class="result-grid" id="preview-stats"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Excel Format Guide -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📖 Excel Format Guide</div>
+          </div>
+          <div class="card-body">
+            <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Your Excel file should follow this structure:</p>
+            <div style="display:grid;gap:10px">
+              <div style="background:var(--surface2);border-radius:8px;padding:14px">
+                <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px">📋 Sheet Names = Room Numbers</div>
+                <div style="font-size:12px;color:var(--muted)">Each sheet is named after a room (e.g., B007, B013, C301). Summary sheets are automatically skipped.</div>
+              </div>
+              <div style="background:var(--surface2);border-radius:8px;padding:14px">
+                <div style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:6px">🪑 Inside Each Sheet</div>
+                <div style="font-size:12px;color:var(--muted)">Row 5 (0-indexed) contains column headers like ROW1, ROW3, ROW4... Data starts 2 rows below. Enrollment numbers fill the columns.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MANAGE PLANS -->
+      <div class="page-section" id="page-plans">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📋 All Seating Plans</div>
+            <button class="btn btn-ghost" onclick="loadPlans()" style="font-size:12px">↻ Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Session</th>
+                  <th>Exam Type</th>
+                  <th>File</th>
+                  <th>Students</th>
+                  <th>Uploaded</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="plans-tbody">
+                <tr><td colspan="8" style="text-align:center;padding:40px;color:var(--muted)">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- STUDENT SEARCH -->
+      <div class="page-section" id="page-search">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🔍 Manual Student Search</div>
+            <span style="font-size:11px;color:var(--muted)">Searches all plans (active & inactive)</span>
+          </div>
+          <div class="card-body">
+            <div class="form-row" style="margin-bottom:16px">
+              <div class="form-group" style="margin:0">
+                <label>Enrollment Number</label>
+                <input type="text" id="admin-search-enroll" placeholder="e.g. 240160226002" autocomplete="off"/>
+              </div>
+              <div class="form-group" style="margin:0">
+                <label>Filter by Date (optional)</label>
+                <input type="date" id="admin-search-date"/>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="adminSearch()" style="padding:12px 24px">
+              🔍 Search
+            </button>
+          </div>
+        </div>
+
+        <div id="admin-search-result"></div>
+      </div>
+
+      <!-- LOGS -->
+      <div class="page-section" id="page-logs">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📝 Activity Logs</div>
+            <button class="btn btn-ghost" onclick="loadLogs()" style="font-size:12px">↻ Refresh</button>
+          </div>
+          <div class="card-body" id="logs-body">
+            Loading...
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="page-section" id="page-settings">
+        <div class="card">
+          <div class="card-header"><div class="card-title">⚙️ System Settings</div></div>
+          <div class="card-body">
+            <div class="alert alert-success" id="settings-success"></div>
+            <div class="alert alert-danger" id="settings-error"></div>
+
+            <div class="settings-group">
+              <div class="settings-label">Portal Branding</div>
+              <div class="form-group">
+                <label>Portal Title</label>
+                <input type="text" id="set-portal-title" placeholder="Exam Seating Plan Portal"/>
+              </div>
+              <div class="form-group">
+                <label>Institution Name</label>
+                <input type="text" id="set-institution" placeholder="University Examination Cell"/>
+              </div>
+              <div class="form-group">
+                <label>Contact Information</label>
+                <input type="text" id="set-contact" placeholder="email@university.edu | +91-XXXXXXXXXX"/>
               </div>
             </div>
 
-            <div class="toggle-wrap" style="margin-bottom:1rem;">
-              <label class="toggle">
-                <input type="checkbox" id="upActive" checked />
-                <span class="toggle-slider"></span>
-              </label>
-              <span class="toggle-label">Activate immediately after upload</span>
+            <div class="settings-group">
+              <div class="settings-label">Student Messages</div>
+              <div class="form-group">
+                <label>"Not Found" Message</label>
+                <textarea id="set-not-found" rows="3" style="resize:vertical;font-family:'Sora',sans-serif;font-size:13px"></textarea>
+                <p style="font-size:11px;color:var(--muted);margin-top:4px">Shown when a student's enrollment number is not found</p>
+              </div>
             </div>
 
-            <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
-              <button class="btn btn-outline" onclick="previewFile()" id="previewBtn">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                Preview Parse
-              </button>
-              <button class="btn btn-primary" onclick="uploadPlan()" id="uploadBtn">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                Upload & Save
-              </button>
-            </div>
-          </div>
-
-          <!-- Preview Results -->
-          <div id="previewResult"></div>
-        </div>
-
-        <!-- MANAGE PAGE -->
-        <div class="page" id="page-manage">
-          <div id="manageAlert"></div>
-          <div class="table-card">
-            <div class="table-header">
-              <div class="table-title">All Seating Plans</div>
-              <button class="btn btn-outline btn-sm" onclick="loadManage()">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-                Refresh
-              </button>
-            </div>
-            <div style="overflow-x:auto;">
-              <table>
-                <thead>
-                  <tr><th>ID</th><th>Date</th><th>Session</th><th>File</th><th>Students</th><th>Rooms</th><th>Status</th><th>Uploaded</th><th>Actions</th></tr>
-                </thead>
-                <tbody id="manageTable">
-                  <tr><td colspan="9" style="text-align:center;padding:2rem;color:var(--text-muted);">Loading...</td></tr>
-                </tbody>
-              </table>
-            </div>
+            <button class="btn btn-primary" onclick="saveSettings()" style="padding:12px 28px">
+              💾 Save Settings
+            </button>
           </div>
         </div>
+      </div>
 
-        <!-- SEARCH PAGE -->
-        <div class="page" id="page-search">
-          <div class="form-card">
-            <h3>🔍 Search Student Seating</h3>
-            <div class="search-bar">
-              <input type="text" id="adminSearchEnroll" placeholder="Enter enrollment number..." />
-              <input type="date" id="adminSearchDate" style="width:180px;" />
-              <button class="btn btn-primary" onclick="adminSearch()">Search</button>
-            </div>
-          </div>
-          <div id="adminSearchResult"></div>
-        </div>
-
-        <!-- LOGS PAGE -->
-        <div class="page" id="page-logs">
-          <div class="table-card">
-            <div class="table-header">
-              <div class="table-title">Upload Activity Logs</div>
-              <button class="btn btn-outline btn-sm" onclick="loadLogs()">Refresh</button>
-            </div>
-            <div style="overflow-x:auto;">
-              <table>
-                <thead>
-                  <tr><th>Action</th><th>File</th><th>Date</th><th>Session</th><th>Details</th><th>Performed By</th><th>Time</th></tr>
-                </thead>
-                <tbody id="logsTable">
-                  <tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text-muted);">Loading...</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- SETTINGS PAGE -->
-        <div class="page" id="page-settings">
-          <div class="form-card">
-            <h3>⚙️ System Settings</h3>
-            <div id="settingsAlert"></div>
-            <div class="form-group">
-              <label>College / Institution Name</label>
-              <input type="text" id="set-college_name" placeholder="University Examination Management System" />
-            </div>
-            <div class="form-group">
-              <label>Exam Title</label>
-              <input type="text" id="set-exam_title" placeholder="End Term Examinations" />
-            </div>
-            <div class="form-group">
-              <label>Not Found Message (shown to students when enrollment not found)</label>
-              <textarea id="set-not_found_message" rows="3" placeholder="Your seating plan is currently unavailable..."></textarea>
-            </div>
-            <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
-          </div>
-
-          <div class="form-card">
-            <h3>🔐 Change Password</h3>
-            <div id="pwAlert"></div>
+      <!-- CHANGE PASSWORD -->
+      <div class="page-section" id="page-password">
+        <div class="card" style="max-width:460px">
+          <div class="card-header"><div class="card-title">🔒 Change Password</div></div>
+          <div class="card-body">
+            <div class="alert alert-success" id="pwd-success"></div>
+            <div class="alert alert-danger" id="pwd-error"></div>
             <div class="form-group">
               <label>Current Password</label>
-              <input type="password" id="pwCurrent" />
+              <input type="password" id="pwd-current" placeholder="Enter current password"/>
             </div>
             <div class="form-group">
-              <label>New Password (min 6 characters)</label>
-              <input type="password" id="pwNew" />
+              <label>New Password</label>
+              <input type="password" id="pwd-new" placeholder="At least 6 characters"/>
             </div>
             <div class="form-group">
               <label>Confirm New Password</label>
-              <input type="password" id="pwConfirm" />
+              <input type="password" id="pwd-confirm" placeholder="Repeat new password"/>
             </div>
-            <button class="btn btn-primary" onclick="changePassword()">Update Password</button>
+            <button class="btn btn-primary" onclick="changePassword()" style="padding:12px 28px">
+              🔒 Update Password
+            </button>
           </div>
         </div>
+      </div>
 
-      </div><!-- /content -->
-    </main>
-  </div><!-- /appScreen -->
+    </div><!-- /content -->
+  </div><!-- /layout -->
+</div><!-- /app -->
 
-  <script>
-    const API = '';
+<script>
+  let token = localStorage.getItem('admin_token');
+  let adminUsername = localStorage.getItem('admin_username') || 'Admin';
 
-    // ─── PAGE NAVIGATION ───────────────────────────
-    const pages = {
-      dashboard: { title: 'Dashboard', sub: 'Overview of exam seating system' },
-      upload: { title: 'Upload Seating Plan', sub: 'Upload and parse Excel seating files' },
-      manage: { title: 'Manage Plans', sub: 'Activate, deactivate, or delete seating plans' },
-      search: { title: 'Search Student', sub: 'Manually search any student seating assignment' },
-      logs: { title: 'Upload Logs', sub: 'Activity history and audit trail' },
-      settings: { title: 'Settings', sub: 'Configure system-wide settings' },
-    };
+  const pageTitles = {
+    dashboard: ['Dashboard', 'Overview & Statistics'],
+    upload: ['Upload Plan', 'Parse & Store Excel Seating Plans'],
+    plans: ['Manage Plans', 'Activate, Deactivate & Delete'],
+    search: ['Student Search', 'Manual lookup across all plans'],
+    logs: ['Activity Logs', 'Recent admin actions'],
+    settings: ['Settings', 'Portal configuration'],
+    password: ['Change Password', 'Update admin credentials']
+  };
 
-    function showPage(name) {
-      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      document.getElementById(`page-${name}`).classList.add('active');
-      document.querySelector(`.nav-item[onclick="showPage('${name}')"]`)?.classList.add('active');
-      document.getElementById('topbarTitle').textContent = pages[name].title;
-      document.getElementById('topbarSub').textContent = pages[name].sub;
-      closeSidebar();
+  function init() {
+    if (token) showApp();
+    document.getElementById('login-pass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+    updateClock();
+  }
 
-      // Load page data
-      if (name === 'dashboard') loadDashboard();
-      if (name === 'manage') loadManage();
-      if (name === 'logs') loadLogs();
-      if (name === 'settings') loadSettings();
-    }
-
-    function toggleSidebar() {
-      document.getElementById('sidebar').classList.toggle('open');
-      document.getElementById('overlay').classList.toggle('open');
-    }
-
-    function closeSidebar() {
-      document.getElementById('sidebar').classList.remove('open');
-      document.getElementById('overlay').classList.remove('open');
-    }
-
-    // ─── AUTH ───────────────────────────────────────
-    async function checkAuth() {
-      const res = await fetch(`${API}/api/auth/me`);
-      const data = await res.json();
-      if (data.loggedIn) {
-        showApp(data.username);
-      }
-    }
-
-    function showApp(username) {
-      document.getElementById('loginScreen').style.display = 'none';
-      document.getElementById('appScreen').style.display = 'flex';
-      document.getElementById('adminNameLabel').textContent = username;
-      document.getElementById('adminAvatar').textContent = username[0].toUpperCase();
-      loadDashboard();
-    }
-
-    async function doLogin() {
-      const username = document.getElementById('loginUser').value.trim();
-      const password = document.getElementById('loginPass').value;
-      const btn = document.getElementById('loginBtn');
-      const err = document.getElementById('loginError');
-
-      if (!username || !password) { err.textContent = 'Please enter username and password.'; err.style.display = 'block'; return; }
-
-      btn.disabled = true;
-      btn.textContent = 'Signing in...';
-      err.style.display = 'none';
-
-      try {
-        const res = await fetch(`${API}/api/auth/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username, password }),
-        });
-        const data = await res.json();
-
-        if (data.success) {
-          showApp(data.username);
-        } else {
-          err.textContent = data.message;
-          err.style.display = 'block';
-        }
-      } catch (e) {
-        err.textContent = 'Network error. Please try again.';
-        err.style.display = 'block';
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Sign In';
-      }
-    }
-
-    async function doLogout() {
-      await fetch(`${API}/api/auth/logout`, { method: 'POST' });
-      document.getElementById('appScreen').style.display = 'none';
-      document.getElementById('loginScreen').style.display = 'flex';
-      document.getElementById('loginPass').value = '';
-    }
-
-    // ─── DASHBOARD ──────────────────────────────────
-    async function loadDashboard() {
-      const res = await fetch(`${API}/api/admin/stats`);
-      const { stats } = await res.json();
-
-      document.getElementById('stat-uploads').textContent = stats.totalUploads;
-      document.getElementById('stat-active').textContent = stats.activeUploads;
-      document.getElementById('stat-students').textContent = stats.totalStudents.toLocaleString();
-      document.getElementById('stat-rooms').textContent = stats.totalRooms;
-
-      const tbody = document.getElementById('recentUploads');
-      if (!stats.recentUploads.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="empty-state"><p>No uploads yet. Upload your first seating plan.</p></td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = stats.recentUploads.map(u => `
-        <tr>
-          <td>${formatDate(u.exam_date)}</td>
-          <td><span class="badge badge-yellow">${u.session}</span></td>
-          <td class="mono">${(u.total_students || 0).toLocaleString()}</td>
-          <td class="mono">${u.total_rooms || 0}</td>
-          <td><span class="badge ${u.active ? 'badge-green' : 'badge-red'}">${u.active ? 'Active' : 'Inactive'}</span></td>
-          <td class="mono" style="font-size:0.72rem;">${formatDateTime(u.uploaded_at)}</td>
-        </tr>
-      `).join('');
-    }
-
-    // ─── UPLOAD ─────────────────────────────────────
-    let selectedFile = null;
-
-    function handleFile(input) {
-      selectedFile = input.files[0];
-      document.getElementById('uploadFileName').textContent = selectedFile ? `📎 ${selectedFile.name}` : '';
-      document.getElementById('previewResult').innerHTML = '';
-    }
-
-    // Drag and drop
-    const zone = document.getElementById('uploadZone');
-    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
-    zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
-    zone.addEventListener('drop', e => {
-      e.preventDefault();
-      zone.classList.remove('drag');
-      const file = e.dataTransfer.files[0];
-      if (file) {
-        selectedFile = file;
-        document.getElementById('uploadFileName').textContent = `📎 ${file.name}`;
-        document.getElementById('previewResult').innerHTML = '';
-      }
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('today-date').textContent = now.toLocaleDateString('en-IN', {
+      weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
     });
+  }
 
-    async function previewFile() {
-      if (!selectedFile) { showAlert('uploadAlert', 'error', 'Please select an Excel file first.'); return; }
+  async function doLogin() {
+    const username = document.getElementById('login-user').value.trim();
+    const password = document.getElementById('login-pass').value;
+    const errEl = document.getElementById('login-error');
+    const btn = document.getElementById('login-btn');
 
-      const btn = document.getElementById('previewBtn');
-      btn.disabled = true;
-      btn.innerHTML = '<svg class="spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Parsing...';
-
-      const fd = new FormData();
-      fd.append('file', selectedFile);
-
-      try {
-        const res = await fetch(`${API}/api/admin/upload/preview`, { method: 'POST', body: fd });
-        const data = await res.json();
-
-        if (!data.success) {
-          showAlert('uploadAlert', 'error', data.message);
-          return;
-        }
-
-        const p = data.preview;
-        document.getElementById('previewResult').innerHTML = `
-          <div class="preview-box">
-            <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.75rem;">
-              <span class="badge badge-green">✓ Parse Successful</span>
-              <span style="font-size:0.82rem;color:var(--text-muted);">${p.totalStudents} students · ${p.totalRooms} rooms</span>
-            </div>
-            ${p.duplicates && p.duplicates.length ? `<div class="alert alert-warn" style="margin-bottom:0.75rem;">⚠️ ${p.duplicates.length} duplicate enrollment(s) detected</div>` : ''}
-            ${p.errors && p.errors.length ? `<div class="alert alert-error" style="margin-bottom:0.75rem;">Errors in sheets: ${p.errors.map(e => e.sheet).join(', ')}</div>` : ''}
-            <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.5rem;">Room Breakdown</div>
-            <div class="preview-grid">
-              ${Object.entries(p.roomBreakdown).map(([room, count]) => `
-                <div class="preview-room">
-                  <div class="preview-room-name">${room}</div>
-                  <div class="preview-room-count">${count} students</div>
-                </div>
-              `).join('')}
-            </div>
-            ${p.skippedSheets && p.skippedSheets.length ? `
-              <div style="margin-top:0.75rem;font-size:0.72rem;color:var(--text-muted);">
-                Skipped sheets: ${p.skippedSheets.join(', ')}
-              </div>` : ''}
-          </div>
-        `;
-      } catch (e) {
-        showAlert('uploadAlert', 'error', 'Parse failed: ' + e.message);
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Preview Parse`;
-      }
+    if (!username || !password) {
+      showEl(errEl, 'Please enter username and password.');
+      return;
     }
 
-    async function uploadPlan() {
-      const date = document.getElementById('upExamDate').value;
-      const session = document.getElementById('upSession').value;
-      const active = document.getElementById('upActive').checked;
+    btn.textContent = 'Signing in…'; btn.disabled = true;
+    errEl.style.display = 'none';
 
-      if (!date) { showAlert('uploadAlert', 'error', 'Please select an exam date.'); return; }
-      if (!session) { showAlert('uploadAlert', 'error', 'Please select a session.'); return; }
-      if (!selectedFile) { showAlert('uploadAlert', 'error', 'Please select an Excel file.'); return; }
+    try {
+      const res = await api('/api/admin/login', 'POST', { username, password }, false);
+      token = res.token;
+      adminUsername = res.username;
+      localStorage.setItem('admin_token', token);
+      localStorage.setItem('admin_username', adminUsername);
+      showApp();
+    } catch (err) {
+      showEl(errEl, err.message || 'Invalid credentials.');
+    } finally {
+      btn.textContent = 'Sign In →'; btn.disabled = false;
+    }
+  }
 
-      const btn = document.getElementById('uploadBtn');
-      btn.disabled = true;
-      btn.innerHTML = '<svg class="spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Uploading...';
+  function showApp() {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('admin-name-display').textContent = adminUsername;
+    document.getElementById('admin-avatar').textContent = adminUsername.charAt(0).toUpperCase();
+    loadDashboard();
+  }
 
-      const fd = new FormData();
-      fd.append('file', selectedFile);
-      fd.append('exam_date', date);
-      fd.append('session', session);
-      fd.append('active', active);
+  function logout() {
+    token = null;
+    localStorage.removeItem('admin_token');
+    localStorage.removeItem('admin_username');
+    location.reload();
+  }
 
-      try {
-        const res = await fetch(`${API}/api/admin/upload`, { method: 'POST', body: fd });
-        const data = await res.json();
+  function showPage(name, el) {
+    document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    if (el) el.classList.add('active');
+    const [title, sub] = pageTitles[name] || [name, ''];
+    document.getElementById('page-title').textContent = title;
+    document.getElementById('page-sub').textContent = sub;
+    closeSidebar();
 
-        if (data.success) {
-          showAlert('uploadAlert', 'success', data.message);
-          selectedFile = null;
-          document.getElementById('fileInput').value = '';
-          document.getElementById('uploadFileName').textContent = '';
-          document.getElementById('previewResult').innerHTML = '';
-          document.getElementById('upExamDate').value = '';
-          document.getElementById('upSession').value = '';
-        } else {
-          showAlert('uploadAlert', 'error', data.message);
-        }
-      } catch (e) {
-        showAlert('uploadAlert', 'error', 'Upload failed: ' + e.message);
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Upload & Save`;
+    if (name === 'dashboard') loadDashboard();
+    else if (name === 'plans') loadPlans();
+    else if (name === 'logs') loadLogs();
+    else if (name === 'settings') loadSettings();
+  }
+
+  function openSidebar() {
+    document.getElementById('sidebar').classList.add('open');
+    document.getElementById('overlay').classList.add('open');
+  }
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('open');
+  }
+
+  // ── API Helper ──
+  async function api(url, method='GET', body=null, auth=true) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (auth && token) headers['Authorization'] = `Bearer ${token}`;
+    const opts = { method, headers };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(url, opts);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Request failed');
+    return data;
+  }
+
+  // ── Dashboard ──
+  async function loadDashboard() {
+    try {
+      const d = await api('/api/admin/stats');
+      document.getElementById('stat-uploads').textContent = d.totalUploads;
+      document.getElementById('stat-active').textContent = d.activeUploads;
+      document.getElementById('stat-students').textContent = d.totalStudents.toLocaleString();
+      document.getElementById('stat-rooms').textContent = d.totalRooms;
+
+      if (d.todayPlan) {
+        const b = document.getElementById('today-banner');
+        b.style.display = 'flex';
+        document.getElementById('today-plan-text').textContent = `Active Plan: ${d.todayPlan.session} Session`;
+        document.getElementById('today-plan-sub').textContent = `${formatDate(d.today)} · ${d.todayPlan.total_students} students · ${d.todayPlan.file_name}`;
       }
+
+      const logsEl = document.getElementById('recent-logs');
+      if (d.recentLogs.length === 0) {
+        logsEl.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No recent activity</div></div>`;
+      } else {
+        logsEl.innerHTML = d.recentLogs.map(l => `
+          <div class="log-item">
+            <div class="log-dot ${l.action.toLowerCase()}"></div>
+            <div class="log-content">
+              <div class="log-action">${l.action} ${l.exam_date ? '— ' + l.exam_date : ''} ${l.session ? '(' + l.session + ')' : ''}</div>
+              <div class="log-detail">${l.details || ''}</div>
+            </div>
+            <div class="log-time">${formatTime(l.performed_at)}</div>
+          </div>`).join('');
+      }
+    } catch (err) {
+      if (err.message.includes('Invalid') || err.message.includes('expired')) logout();
+    }
+  }
+
+  // ── Upload ──
+  const FORMAT_HINTS = {
+    ETE: 'ETE format: sheet names as room numbers, ROW1/ROW3 column headers',
+    MID_SEM: 'MID SEM format: "Master Sheet" skipped, "Column N\\nCourse Name" headers in row 3',
+    ETE_5_SHIFTS: 'ETE 5 shifts format: Multi-page PDF with Room, Session (3H1, 2H2...), R1–R10 × Column 1–12 grid'
+  };
+
+  function updateFormatHint(examType) {
+    document.getElementById('upload-format-hint').textContent = FORMAT_HINTS[examType] || FORMAT_HINTS.ETE;
+    const fileInput = document.getElementById('upload-file');
+    const fileLabel = document.getElementById('upload-file-label');
+    const fileIcon = document.getElementById('upload-file-icon');
+    const sessionSelect = document.getElementById('upload-session');
+
+    if (examType === 'ETE_5_SHIFTS') {
+      fileInput.setAttribute('accept', '.pdf');
+      fileLabel.textContent = 'PDF File (.pdf)';
+      fileIcon.textContent = '📄';
+      sessionSelect.disabled = true;
+      sessionSelect.style.opacity = '0.5';
+      sessionSelect.title = 'Shifts/Sessions are auto-extracted from the PDF';
+    } else {
+      fileInput.setAttribute('accept', '.xlsx,.xls');
+      fileLabel.textContent = 'Excel File (.xlsx / .xls)';
+      fileIcon.textContent = '📊';
+      sessionSelect.disabled = false;
+      sessionSelect.style.opacity = '1';
+      sessionSelect.title = '';
+    }
+  }
+
+  function fileSelected(input) {
+    const name = input.files[0]?.name || 'Click to choose file';
+    document.getElementById('upload-file-name').textContent = name;
+  }
+
+  function clearUploadForm() {
+    document.getElementById('upload-date').value = '';
+    document.getElementById('upload-session').value = '';
+    document.getElementById('upload-exam-type').value = 'ETE';
+    updateFormatHint('ETE');
+    document.getElementById('upload-file').value = '';
+    document.getElementById('upload-file-name').textContent = 'Click to choose file or drag & drop';
+    document.getElementById('upload-preview').style.display = 'none';
+    document.getElementById('upload-success').style.display = 'none';
+    document.getElementById('upload-error').style.display = 'none';
+  }
+
+  async function uploadPlan() {
+    const date = document.getElementById('upload-date').value;
+    const session = document.getElementById('upload-session').value;
+    const examType = document.getElementById('upload-exam-type').value;
+    const file = document.getElementById('upload-file').files[0];
+    const active = document.getElementById('upload-active').checked ? '1' : '0';
+    const btn = document.getElementById('upload-btn');
+    const progressBar = document.getElementById('progress-bar');
+    const successEl = document.getElementById('upload-success');
+    const errorEl = document.getElementById('upload-error');
+
+    successEl.style.display = 'none';
+    errorEl.style.display = 'none';
+
+    if (!date || !file || (examType !== 'ETE_5_SHIFTS' && !session)) {
+      showEl(errorEl, 'Please fill all fields and select a file.');
+      return;
     }
 
-    // ─── MANAGE ─────────────────────────────────────
-    async function loadManage() {
-      const res = await fetch(`${API}/api/admin/uploads`);
-      const { uploads } = await res.json();
+    btn.disabled = true;
+    btn.textContent = '⏳ Uploading & Parsing…';
+    progressBar.style.display = 'block';
 
-      const tbody = document.getElementById('manageTable');
-      if (!uploads.length) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:2rem;color:var(--text-muted);">No seating plans uploaded yet.</td></tr>`;
+    const formData = new FormData();
+    formData.append('exam_date', date);
+    formData.append('session', examType === 'ETE_5_SHIFTS' ? 'Auto' : session);
+    formData.append('exam_type', examType);
+    formData.append('file', file);
+    formData.append('active', active);
+
+    try {
+      const res = await fetch('/api/admin/upload', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` },
+        body: formData
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Upload failed');
+
+      showEl(successEl, `✅ ${data.message}`);
+      document.getElementById('upload-preview').style.display = 'block';
+      document.getElementById('preview-stats').innerHTML = `
+        <div class="result-item"><div class="result-item-label">Students</div><div class="result-item-value">${data.total_records.toLocaleString()}</div></div>
+        <div class="result-item"><div class="result-item-label">Rooms</div><div class="result-item-value">${data.rooms}</div></div>
+        <div class="result-item"><div class="result-item-label">Upload ID</div><div class="result-item-value">#${data.upload_id}</div></div>
+        ${data.skipped_sheets?.length ? `<div class="result-item" style="grid-column:1/-1"><div class="result-item-label">Skipped Sheets</div><div class="result-item-value" style="font-size:11px;color:var(--muted)">${data.skipped_sheets.join(', ')}</div></div>` : ''}
+      `;
+    } catch (err) {
+      showEl(errorEl, `❌ ${err.message}`);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '📤 Upload & Parse';
+      progressBar.style.display = 'none';
+    }
+  }
+
+  // ── Plans ──
+  async function loadPlans() {
+    const tbody = document.getElementById('plans-tbody');
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--muted)">Loading...</td></tr>`;
+    try {
+      const plans = await api('/api/admin/uploads');
+      if (plans.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:60px;color:var(--muted)"><div style="font-size:32px;margin-bottom:8px">📭</div>No plans uploaded yet</td></tr>`;
         return;
       }
-
-      tbody.innerHTML = uploads.map(u => `
+      tbody.innerHTML = plans.map(p => `
         <tr>
-          <td class="mono" style="font-size:0.72rem;">#${u.id}</td>
-          <td>${formatDate(u.exam_date)}</td>
-          <td><span class="badge badge-yellow">${u.session}</span></td>
-          <td style="font-size:0.75rem;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${u.file_name}">${u.file_name}</td>
-          <td class="mono">${(u.total_students || 0).toLocaleString()}</td>
-          <td class="mono">${u.total_rooms || 0}</td>
-          <td><span class="badge ${u.active ? 'badge-green' : 'badge-red'}">${u.active ? 'Active' : 'Inactive'}</span></td>
-          <td class="mono" style="font-size:0.7rem;">${formatDateTime(u.uploaded_at)}</td>
+          <td><span class="mono">${p.exam_date}</span></td>
+          <td><span class="badge badge-${p.session === 'Morning' ? 'morning' : 'evening'}">${p.session === 'Morning' ? '🌅' : '🌆'} ${p.session}</span></td>
+          <td><span class="badge" style="background:${(p.exam_type||'ETE')==='ETE_5_SHIFTS'?'rgba(20,184,166,0.15)':((p.exam_type||'ETE')==='MID_SEM'?'rgba(167,139,250,0.15)':'rgba(79,142,247,0.15)')};color:${(p.exam_type||'ETE')==='ETE_5_SHIFTS'?'#2dd4bf':((p.exam_type||'ETE')==='MID_SEM'?'#a78bfa':'var(--accent)')};border:1px solid ${(p.exam_type||'ETE')==='ETE_5_SHIFTS'?'rgba(20,184,166,0.3)':((p.exam_type||'ETE')==='MID_SEM'?'rgba(167,139,250,0.3)':'rgba(79,142,247,0.3)')}">${(p.exam_type||'ETE')==='ETE_5_SHIFTS'?'🗓️ ETE 5 SHIFTS':((p.exam_type||'ETE')==='MID_SEM'?'📝 MID SEMESTER':'📋 ETE')}</span></td>
+          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${p.file_name}">${p.file_name}</td>
+          <td><span class="mono">${(p.student_count || p.total_students || 0).toLocaleString()}</span></td>
+          <td style="color:var(--muted);font-size:12px">${formatTime(p.uploaded_at)}</td>
           <td>
-            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
-              <button class="btn btn-sm ${u.active ? 'btn-danger' : 'btn-success'}" onclick="togglePlan(${u.id}, this)">
-                ${u.active ? 'Deactivate' : 'Activate'}
+            <span class="badge ${p.active ? 'badge-success' : 'badge-danger'}">
+              ${p.active ? '● Active' : '○ Inactive'}
+            </span>
+          </td>
+          <td>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-ghost" onclick="togglePlan(${p.id}, this)" style="font-size:11px;padding:6px 10px">
+                ${p.active ? '⏸ Deactivate' : '▶ Activate'}
               </button>
-              <button class="btn btn-sm btn-danger" onclick="deletePlan(${u.id})">Delete</button>
+              <button class="btn btn-danger" onclick="deletePlan(${p.id}, '${p.exam_date} ${p.session}')" style="font-size:11px;padding:6px 10px">
+                🗑
+              </button>
             </div>
           </td>
-        </tr>
-      `).join('');
+        </tr>`).join('');
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--danger)">${err.message}</td></tr>`;
     }
+  }
 
-    async function togglePlan(id, btn) {
-      btn.disabled = true;
-      const res = await fetch(`${API}/api/admin/uploads/${id}/toggle`, { method: 'PATCH' });
-      const data = await res.json();
-      if (data.success) loadManage();
-      showAlert('manageAlert', data.success ? 'success' : 'error', data.message);
-    }
+  async function togglePlan(id, btn) {
+    btn.disabled = true; btn.textContent = '…';
+    try {
+      await api(`/api/admin/uploads/${id}/toggle`, 'PATCH');
+      loadPlans();
+    } catch (err) { alert(err.message); btn.disabled = false; }
+  }
 
-    async function deletePlan(id) {
-      if (!confirm('Are you sure you want to delete this seating plan? All associated records will be permanently deleted.')) return;
-      const res = await fetch(`${API}/api/admin/uploads/${id}`, { method: 'DELETE' });
-      const data = await res.json();
-      loadManage();
-      showAlert('manageAlert', data.success ? 'success' : 'error', data.message);
-    }
+  async function deletePlan(id, label) {
+    if (!confirm(`Delete plan "${label}"?\nThis will permanently remove all seating records.`)) return;
+    try {
+      await api(`/api/admin/uploads/${id}`, 'DELETE');
+      loadPlans();
+    } catch (err) { alert(err.message); }
+  }
 
-    // ─── ADMIN SEARCH ───────────────────────────────
-    async function adminSearch() {
-      const enrollment = document.getElementById('adminSearchEnroll').value.trim();
-      const date = document.getElementById('adminSearchDate').value;
+  // ── Admin Search ──
+  async function adminSearch() {
+    const enroll = document.getElementById('admin-search-enroll').value.trim();
+    const date = document.getElementById('admin-search-date').value;
+    const resultEl = document.getElementById('admin-search-result');
 
-      if (!enrollment) return;
+    if (!enroll) { resultEl.innerHTML = `<div class="alert alert-danger" style="display:block">Enter an enrollment number</div>`; return; }
 
-      const params = new URLSearchParams({ enrollment });
-      if (date) params.set('date', date);
+    resultEl.innerHTML = `<div style="padding:20px;color:var(--muted);text-align:center">Searching…</div>`;
 
-      const res = await fetch(`${API}/api/admin/search?${params}`);
-      const data = await res.json();
+    try {
+      const params = new URLSearchParams({ enrollment: enroll });
+      if (date) params.append('date', date);
+      const results = await api(`/api/admin/search?${params}`);
 
-      const div = document.getElementById('adminSearchResult');
-      if (!data.results || data.results.length === 0) {
-        div.innerHTML = `<div class="alert alert-warn">No records found for enrollment: <strong>${enrollment}</strong></div>`;
+      if (results.length === 0) {
+        resultEl.innerHTML = `<div class="card"><div class="card-body" style="text-align:center;padding:40px;color:var(--muted)">No records found for <strong>${enroll}</strong></div></div>`;
         return;
       }
 
-      div.innerHTML = `
-        <div class="table-card">
-          <div class="table-header"><div class="table-title">Results for ${enrollment}</div></div>
-          <table>
-            <thead><tr><th>Enrollment</th><th>Room</th><th>Row</th><th>Seat</th><th>Date</th><th>Session</th><th>Status</th></tr></thead>
-            <tbody>
-              ${data.results.map(r => `
+      resultEl.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" style="color:var(--success)">✅ Found ${results.length} record(s)</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Enrollment</th><th>Room</th><th>Row / Col</th><th>Seat</th><th>Exam Type</th><th>Subject</th><th>Date</th><th>Session</th><th>Status</th></tr></thead>
+              <tbody>${results.map(r => `
                 <tr>
                   <td class="mono">${r.enrollment}</td>
-                  <td class="mono" style="font-weight:700;">${r.room_number}</td>
-                  <td class="mono">${r.row_number || '—'}</td>
-                  <td class="mono">${r.seat_number || '—'}</td>
-                  <td>${formatDate(r.exam_date)}</td>
-                  <td><span class="badge badge-yellow">${r.session}</span></td>
-                  <td><span class="badge ${r.active ? 'badge-green' : 'badge-red'}">${r.active ? 'Active' : 'Inactive'}</span></td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
+                  <td><strong>${r.room_number}</strong></td>
+                  <td>${r.row_number || '—'}</td>
+                  <td>${r.seat_number ? '#' + r.seat_number : '—'}</td>
+                  <td><span class="badge" style="background:${(r.exam_type||'ETE')==='ETE_5_SHIFTS'?'rgba(20,184,166,0.15)':((r.exam_type||'ETE')==='MID_SEM'?'rgba(167,139,250,0.15)':'rgba(79,142,247,0.15)')};color:${(r.exam_type||'ETE')==='ETE_5_SHIFTS'?'#2dd4bf':((r.exam_type||'ETE')==='MID_SEM'?'#a78bfa':'var(--accent)')}">${(r.exam_type||'ETE')==='ETE_5_SHIFTS'?'ETE 5 SHIFTS':((r.exam_type||'ETE')==='MID_SEM'?'MID SEM':'ETE')}</span></td>
+                  <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${r.sheet_name || '—'}">${r.sheet_name || '—'}</td>
+                  <td class="mono">${r.exam_date}</td>
+                  <td><span class="badge badge-${r.session === 'Morning' ? 'morning' : 'evening'}">${r.session}</span></td>
+                  <td><span class="badge ${r.active ? 'badge-success' : 'badge-danger'}">${r.active ? 'Active' : 'Inactive'}</span></td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    } catch (err) {
+      resultEl.innerHTML = `<div class="alert alert-danger" style="display:block">${err.message}</div>`;
     }
+  }
 
-    // ─── LOGS ───────────────────────────────────────
-    async function loadLogs() {
-      const res = await fetch(`${API}/api/admin/logs`);
-      const { logs } = await res.json();
-
-      const tbody = document.getElementById('logsTable');
-      if (!logs.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--text-muted);">No activity logs yet.</td></tr>`;
+  // ── Logs ──
+  async function loadLogs() {
+    const el = document.getElementById('logs-body');
+    el.innerHTML = 'Loading…';
+    try {
+      const logs = await api('/api/admin/logs');
+      if (logs.length === 0) {
+        el.innerHTML = `<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">No activity logged yet</div></div>`;
         return;
       }
+      el.innerHTML = logs.map(l => `
+        <div class="log-item">
+          <div class="log-dot ${l.action.toLowerCase()}"></div>
+          <div class="log-content">
+            <div class="log-action">${l.action} ${l.exam_date ? '— ' + l.exam_date : ''} ${l.session || ''}</div>
+            <div class="log-detail">${l.details || ''} · by <strong>${l.performed_by || 'system'}</strong></div>
+          </div>
+          <div class="log-time">${formatTime(l.performed_at)}</div>
+        </div>`).join('');
+    } catch(e) { el.textContent = 'Failed to load logs.'; }
+  }
 
-      const actionBadge = {
-        UPLOAD: 'badge-blue',
-        ACTIVATE: 'badge-green',
-        DEACTIVATE: 'badge-red',
-        DELETE: 'badge-red',
-      };
+  // ── Settings ──
+  async function loadSettings() {
+    try {
+      const s = await api('/api/admin/settings');
+      document.getElementById('set-portal-title').value = s.portal_title || '';
+      document.getElementById('set-institution').value = s.institution_name || '';
+      document.getElementById('set-contact').value = s.contact_info || '';
+      document.getElementById('set-not-found').value = s.not_found_message || '';
+    } catch(e) {}
+  }
 
-      tbody.innerHTML = logs.map(l => `
-        <tr>
-          <td><span class="badge ${actionBadge[l.action] || 'badge-yellow'}">${l.action}</span></td>
-          <td style="font-size:0.75rem;">${l.file_name || '—'}</td>
-          <td>${l.exam_date ? formatDate(l.exam_date) : '—'}</td>
-          <td>${l.session ? `<span class="badge badge-yellow">${l.session}</span>` : '—'}</td>
-          <td style="font-size:0.72rem;color:var(--text-muted);">${l.details ? (() => { try { const d = JSON.parse(l.details); return d.students ? `${d.students} students` : ''; } catch { return l.details; } })() : '—'}</td>
-          <td class="mono" style="font-size:0.75rem;">${l.performed_by || '—'}</td>
-          <td class="mono" style="font-size:0.7rem;">${formatDateTime(l.performed_at)}</td>
-        </tr>
-      `).join('');
-    }
+  async function saveSettings() {
+    const pairs = [
+      ['portal_title', document.getElementById('set-portal-title').value],
+      ['institution_name', document.getElementById('set-institution').value],
+      ['contact_info', document.getElementById('set-contact').value],
+      ['not_found_message', document.getElementById('set-not-found').value]
+    ];
+    const s = document.getElementById('settings-success');
+    const e = document.getElementById('settings-error');
+    s.style.display = 'none'; e.style.display = 'none';
 
-    // ─── SETTINGS ───────────────────────────────────
-    async function loadSettings() {
-      const res = await fetch(`${API}/api/admin/settings`);
-      const { settings } = await res.json();
-
-      ['college_name', 'exam_title', 'not_found_message'].forEach(key => {
-        const el = document.getElementById(`set-${key}`);
-        if (el && settings[key]) el.value = settings[key];
-      });
-    }
-
-    async function saveSettings() {
-      const settings = {
-        college_name: document.getElementById('set-college_name').value,
-        exam_title: document.getElementById('set-exam_title').value,
-        not_found_message: document.getElementById('set-not_found_message').value,
-      };
-
-      const res = await fetch(`${API}/api/admin/settings`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ settings }),
-      });
-      const data = await res.json();
-      showAlert('settingsAlert', data.success ? 'success' : 'error', data.message);
-    }
-
-    async function changePassword() {
-      const currentPassword = document.getElementById('pwCurrent').value;
-      const newPassword = document.getElementById('pwNew').value;
-      const confirmPassword = document.getElementById('pwConfirm').value;
-
-      if (newPassword !== confirmPassword) {
-        showAlert('pwAlert', 'error', 'New passwords do not match.');
-        return;
+    try {
+      for (const [key, value] of pairs) {
+        await api('/api/admin/settings', 'POST', { key, value });
       }
+      showEl(s, '✅ Settings saved successfully!');
+    } catch(err) { showEl(e, err.message); }
+  }
 
-      const res = await fetch(`${API}/api/auth/change-password`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ currentPassword, newPassword }),
-      });
-      const data = await res.json();
-      showAlert('pwAlert', data.success ? 'success' : 'error', data.message);
+  // ── Change Password ──
+  async function changePassword() {
+    const current = document.getElementById('pwd-current').value;
+    const newPwd = document.getElementById('pwd-new').value;
+    const confirm = document.getElementById('pwd-confirm').value;
+    const s = document.getElementById('pwd-success');
+    const e = document.getElementById('pwd-error');
+    s.style.display = 'none'; e.style.display = 'none';
 
-      if (data.success) {
-        document.getElementById('pwCurrent').value = '';
-        document.getElementById('pwNew').value = '';
-        document.getElementById('pwConfirm').value = '';
-      }
-    }
+    if (!current || !newPwd || !confirm) { showEl(e, 'All fields are required.'); return; }
+    if (newPwd !== confirm) { showEl(e, 'New passwords do not match.'); return; }
+    if (newPwd.length < 6) { showEl(e, 'Password must be at least 6 characters.'); return; }
 
-    // ─── HELPERS ────────────────────────────────────
-    function formatDate(str) {
-      if (!str) return '—';
-      const d = new Date(str + 'T00:00:00');
-      return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-    }
+    try {
+      await api('/api/admin/change-password', 'POST', { current_password: current, new_password: newPwd });
+      showEl(s, '✅ Password changed successfully! Please log in again.');
+      ['pwd-current','pwd-new','pwd-confirm'].forEach(id => document.getElementById(id).value = '');
+      setTimeout(logout, 2000);
+    } catch (err) { showEl(e, err.message); }
+  }
 
-    function formatDateTime(str) {
-      if (!str) return '—';
-      const d = new Date(str);
-      return d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-    }
+  // ── Helpers ──
+  function showEl(el, msg) { el.textContent = msg; el.style.display = 'block'; setTimeout(() => el.style.display = 'none', 6000); }
 
-    function showAlert(containerId, type, message) {
-      const el = document.getElementById(containerId);
-      if (!el) return;
-      el.innerHTML = `<div class="alert alert-${type === 'success' ? 'success' : 'error'}">${message}</div>`;
-      setTimeout(() => { el.innerHTML = ''; }, 5000);
-    }
+  function formatDate(d) {
+    if (!d) return '—';
+    const dt = new Date(d + 'T00:00:00');
+    return dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
 
-    // Enter key on login
-    document.getElementById('loginPass').addEventListener('keydown', e => {
-      if (e.key === 'Enter') doLogin();
-    });
+  function formatTime(ts) {
+    if (!ts) return '—';
+    const dt = new Date(ts);
+    return dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) + ' ' +
+           dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+  }
 
-    document.getElementById('adminSearchEnroll').addEventListener('keydown', e => {
-      if (e.key === 'Enter') adminSearch();
-    });
+  // Enter key for search
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && document.getElementById('page-search').classList.contains('active')) adminSearch();
+  });
 
-    // Init
-    checkAuth();
-  </script>
+  init();
+</script>
 </body>
 </html>

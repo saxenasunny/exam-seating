@@ -530,39 +530,71 @@
       const data = await res.json();
 
       if (data.found) {
-        resultDiv.innerHTML = `
-          <div class="result-success">
-            <div class="result-header">
-              <div class="result-icon">✅</div>
-              <div class="result-title">Seat Found!</div>
-            </div>
-            <div class="seat-grid">
-              <div class="seat-item">
-                <div class="seat-item-label">Room No.</div>
-                <div class="seat-item-value">${data.room_number}</div>
+        const list = (Array.isArray(data.matches) && data.matches.length > 0) ? data.matches : [data];
+
+        resultDiv.innerHTML = list.map((m, idx) => {
+          const isEte5 = (m.exam_type && /5[\s_]*shift/i.test(m.exam_type)) || m.exam_type_code === 'ETE_5_SHIFTS';
+          const isMidSem = !isEte5 && ((m.exam_type && /mid/i.test(m.exam_type)) || (m.exam_type_code && /mid/i.test(m.exam_type_code)));
+          const examTypeDisplay = isEte5 ? 'ETE 5 SHIFTS' : (isMidSem ? 'MID SEMESTER' : 'ETE');
+
+          const badgeBg = isEte5 ? 'rgba(13,148,136,0.14)' : (isMidSem ? 'rgba(124,58,237,0.15)' : 'rgba(201,162,39,0.2)');
+          const badgeColor = isEte5 ? '#0f766e' : (isMidSem ? '#6d28d9' : '#92400e');
+          const badgeBorder = isEte5 ? 'rgba(13,148,136,0.35)' : (isMidSem ? 'rgba(124,58,237,0.3)' : 'rgba(201,162,39,0.4)');
+          const cardBg = isEte5 ? 'rgba(13,148,136,0.06)' : (isMidSem ? 'rgba(124,58,237,0.06)' : 'rgba(201,162,39,0.08)');
+          const cardBorder = isEte5 ? 'rgba(13,148,136,0.25)' : (isMidSem ? 'rgba(124,58,237,0.2)' : 'rgba(201,162,39,0.3)');
+
+          const seatVal = m.seat_number || m.seat;
+          const seatDisplay = isEte5
+            ? (seatVal ? `Column ${seatVal}` : '—')
+            : (seatVal ? `#${seatVal}` : '—');
+
+          return `
+            <div class="result-success" style="${idx > 0 ? 'margin-top:14px;' : ''}">
+              <div class="result-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div class="result-icon">✅</div>
+                  <div class="result-title">${list.length > 1 ? `Seat Found! (Shift ${idx + 1})` : 'Seat Found!'}</div>
+                </div>
+                <span style="display:inline-block;padding:4px 12px;border-radius:14px;font-size:12px;font-weight:700;letter-spacing:0.5px;background:${badgeBg};color:${badgeColor};border:1px solid ${badgeBorder}">
+                  ${examTypeDisplay}
+                </span>
               </div>
-              <div class="seat-item">
-                <div class="seat-item-label">Row No.</div>
-                <div class="seat-item-value">${data.row_number || '—'}</div>
+              <div class="seat-grid">
+                <div class="seat-item full-width" style="background:${cardBg};border-color:${cardBorder}">
+                  <div class="seat-item-label">Exam Type</div>
+                  <div class="seat-item-value" style="font-size:18px;font-weight:700;color:${badgeColor}">${examTypeDisplay}</div>
+                </div>
+                <div class="seat-item">
+                  <div class="seat-item-label">Room No.</div>
+                  <div class="seat-item-value" style="color:var(--gold);font-weight:700">${m.room_number || m.room || '—'}</div>
+                </div>
+                <div class="seat-item">
+                  <div class="seat-item-label">${isMidSem ? 'Column / Row' : 'Row No.'}</div>
+                  <div class="seat-item-value">${m.row_number || m.row || '—'}</div>
+                </div>
+                <div class="seat-item">
+                  <div class="seat-item-label">${isEte5 ? 'Seat / Column' : 'Seat No.'}</div>
+                  <div class="seat-item-value" style="${isEte5 ? 'font-size:17px;' : ''}">${seatDisplay}</div>
+                </div>
+                <div class="seat-item">
+                  <div class="seat-item-label">Session</div>
+                  <div class="seat-item-value" style="font-size:16px;line-height:1.25">${m.session || '—'}</div>
+                </div>
+                <div class="seat-item full-width">
+                  <div class="seat-item-label">Exam Date</div>
+                  <div class="seat-item-value" style="font-size:16px">${formatDate(m.exam_date)}</div>
+                </div>
+                <div class="seat-item full-width">
+                  <div class="seat-item-label">Subject Name &amp; Code</div>
+                  <div class="seat-item-value" style="font-size:15px;color:var(--navy);font-weight:600;line-height:1.4">${m.course || m.sheet_name || '—'}</div>
+                </div>
+                <div class="seat-item full-width">
+                  <div class="seat-item-label">Enrollment Number</div>
+                  <div class="seat-item-value" style="font-size:16px;letter-spacing:1px">${m.enrollment}</div>
+                </div>
               </div>
-              <div class="seat-item">
-                <div class="seat-item-label">Seat No.</div>
-                <div class="seat-item-value">${data.seat_number ? '#' + data.seat_number : '—'}</div>
-              </div>
-              <div class="seat-item">
-                <div class="seat-item-label">Session</div>
-                <div class="seat-item-value">${data.session || '—'}</div>
-              </div>
-              <div class="seat-item full-width">
-                <div class="seat-item-label">Exam Date</div>
-                <div class="seat-item-value" style="font-size:17px">${formatDate(data.exam_date)}</div>
-              </div>
-              <div class="seat-item full-width">
-                <div class="seat-item-label">Enrollment Number</div>
-                <div class="seat-item-value" style="font-size:16px;letter-spacing:1px">${data.enrollment}</div>
-              </div>
-            </div>
-          </div>`;
+            </div>`;
+        }).join('');
       } else {
         resultDiv.innerHTML = `
           <div class="result-error">
