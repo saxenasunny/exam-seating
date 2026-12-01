@@ -6,7 +6,7 @@
   <title>Exam Seating Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet"/>
   <style>
     :root {
       --navy: #0b1d3a;
@@ -342,9 +342,10 @@
     .result-error .result-icon { background: #fecaca; }
 
     .result-title {
-      font-family: 'Cormorant Garamond', serif;
+      font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
       font-size: 18px;
       font-weight: 700;
+      letter-spacing: -0.01em;
     }
     .result-success .result-title { color: #065f46; }
     .result-error .result-title { color: #991b1b; }
@@ -373,11 +374,12 @@
     }
 
     .seat-item-value {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 20px;
+      font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
+      font-size: 18px;
       font-weight: 700;
       color: #065f46;
-      line-height: 1;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
     }
 
     .seat-item.full-width { grid-column: 1 / -1; }
