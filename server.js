@@ -102,7 +102,7 @@ app.get('/api/search', async (req, res) => {
       return res.json({
         found: false,
         searchDate,
-        message: msg ? msg.value : 'No active seating plan found for this date.'
+        message: msg ? msg.value : 'Contact to Exam Office'
       });
     }
 
@@ -119,7 +119,7 @@ app.get('/api/search', async (req, res) => {
     );
 
     if (recordsRes.rows.length === 0) {
-      return res.json({ found: false, searchDate, message: 'Enrollment number not found in the seating plan.' });
+      return res.json({ found: false, searchDate, message: 'Contact to Exam Office' });
     }
 
     const formatRecord = (rec) => {

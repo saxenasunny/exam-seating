@@ -87,7 +87,7 @@ async function setupSchema() {
     );
 
     INSERT INTO system_settings (key, value) VALUES
-      ('not_found_message', 'Your seating plan is currently unavailable. Please contact the Examination Cell.'),
+      ('not_found_message', 'Contact to Exam Office'),
       ('portal_title', 'Exam Seating Plan Portal'),
       ('institution_name', 'University Examination Cell'),
       ('contact_info', 'examination@university.edu | +91-XXXXXXXXXX')
